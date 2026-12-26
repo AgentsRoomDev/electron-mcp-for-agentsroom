@@ -2,6 +2,46 @@ import type { CdpTarget } from "./types.js";
 import { ElectronMcpError } from "../utils/errors.js";
 
 const DEFAULT_HOST = "127.0.0.1";
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+
+/**
+ * Validates the CDP debug host and port before issuing an outbound HTTP request.
+ *
+ * Defaults to loopback addresses only to prevent unintended SSRF or URL injection
+ * when host/port values originate from MCP tool arguments. Set
+ * `ELECTRON_MCP_ALLOW_REMOTE_HOST=1` to explicitly permit non-loopback hosts.
+ */
+export function validateDebugEndpoint(host: string, port: number): { host: string; port: number } {
+  const trimmedHost = host.trim();
+  if (!trimmedHost || /[\s/?#@\\]/.test(trimmedHost)) {
+    throw new ElectronMcpError(
+      "INVALID_INPUT",
+      `Invalid Electron debug host: "${host}". Host must be a valid hostname or IP address without path or query characters.`,
+      { host },
+    );
+  }
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new ElectronMcpError(
+      "INVALID_INPUT",
+      `Invalid Electron debug port: ${port}. Port must be an integer between 1 and 65535.`,
+      { port },
+    );
+  }
+  const allowRemote =
+    process.env.ELECTRON_MCP_ALLOW_REMOTE_HOST === "1" ||
+    process.env.ELECTRON_MCP_ALLOW_REMOTE_HOST === "true";
+  if (!allowRemote && !LOOPBACK_HOSTS.has(trimmedHost.toLowerCase())) {
+    throw new ElectronMcpError(
+      "INVALID_INPUT",
+      `Refusing to connect to non-loopback debug host "${trimmedHost}". Set ELECTRON_MCP_ALLOW_REMOTE_HOST=1 to explicitly allow remote CDP endpoints.`,
+      { host: trimmedHost },
+    );
+  }
+  const formattedHost = trimmedHost.includes(":") && !trimmedHost.startsWith("[")
+    ? `[${trimmedHost}]`
+    : trimmedHost;
+  return { host: formattedHost, port };
+}
 
 /**
  * Lists CDP targets exposed by an Electron app on `host:port/json`.
@@ -11,7 +51,8 @@ const DEFAULT_HOST = "127.0.0.1";
  * tighter control over error reporting.
  */
 export async function listTargets(host = DEFAULT_HOST, port: number): Promise<CdpTarget[]> {
-  const url = `http://${host}:${port}/json`;
+  const validated = validateDebugEndpoint(host, port);
+  const url = `http://${validated.host}:${validated.port}/json`;
   let res: Response;
   try {
     res = await fetch(url);
