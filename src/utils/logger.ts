@@ -1,7 +1,7 @@
 import pino from "pino";
 
 /**
- * Structured logger for the electron-mcp-server.
+ * Structured logger for the Electron MCP server.
  *
  * IMPORTANT: this server runs as an MCP server over stdio. Anything written to
  * stdout MUST be a valid MCP frame, otherwise the client breaks. So we route

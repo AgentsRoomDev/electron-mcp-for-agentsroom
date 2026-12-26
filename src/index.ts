@@ -1,7 +1,7 @@
 /**
- * electron-mcp-server public API.
+ * Electron MCP public API.
  *
- * Most users will run the bundled CLI via `npx electron-mcp-server`. This
+ * Most users will run the built CLI with `node dist/cli.js`. This
  * entry point is for embedders who want to start the server in-process,
  * register additional tools, or use the CDP layer directly.
  */

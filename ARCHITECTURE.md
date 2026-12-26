@@ -1,6 +1,6 @@
 # Architecture
 
-`electron-mcp-server` has three layers, top to bottom:
+Electron MCP has three layers, top to bottom:
 
 ```text
 ┌──────────────────────────────────────────────────────┐
@@ -102,7 +102,7 @@ catalog.
 runServer({ port: 9223, extensions: [myExt] });
 ```
 
-This is intended for embedders who run `electron-mcp-server` from their
+This is intended for embedders who run the server from their
 own process (a CI runner, a custom desktop app) and want to surface extra
 domain-specific tools without forking the package.
 

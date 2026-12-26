@@ -1,24 +1,28 @@
 # Minimal Electron example
 
 A tiny single-page Electron app used to demonstrate and test
-`electron-mcp-server`. It has no dependencies beyond Electron itself.
+this MCP server. It has no dependencies beyond Electron itself, which needs
+Node.js 22.12 or later here (the MCP server itself runs from Node.js 18).
 
 ## Run it
 
+From the root of the repository:
+
 ```bash
-cd packages/electron-mcp/examples/minimal-electron-app
+cd examples/minimal-electron-app
 npm install
 npm run start:debug   # exposes CDP on 127.0.0.1:9223
 ```
 
-Then in another terminal, drive it from your MCP client:
+Then drive it from your MCP client. Build the server first, as described in
+the [main README](../../README.md#install), and put its full path here:
 
 ```jsonc
 {
   "mcpServers": {
     "electron": {
-      "command": "npx",
-      "args": ["electron-mcp-server", "--port", "9223"]
+      "command": "node",
+      "args": ["/full/path/to/electron-mcp-for-agentsroom/dist/cli.js", "--port", "9223"]
     }
   }
 }

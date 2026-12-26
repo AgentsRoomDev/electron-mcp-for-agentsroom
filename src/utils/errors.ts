@@ -1,5 +1,5 @@
 /**
- * Typed error classes for the electron-mcp-server.
+ * Typed error classes for the Electron MCP server.
  *
  * These errors carry a stable `code` field that LLM clients can branch on
  * without parsing free-form messages.

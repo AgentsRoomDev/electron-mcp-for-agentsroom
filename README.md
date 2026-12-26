@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/electron-mcp-server"><img src="https://img.shields.io/npm/v/electron-mcp-server.svg" alt="npm" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" /></a>
   <a href="https://agentsroom.dev"><img src="https://img.shields.io/badge/Powered%20by-AgentsRoom-8b5cf6" alt="Powered by AgentsRoom" /></a>
 </p>
@@ -58,23 +57,58 @@ The result is a tight loop between code generation and UI validation that would 
 
 ---
 
-## 🚀 Get started in 30 seconds
+## Install
 
-**Step 1.** Launch your Electron app with the debug port:
+This server is **not on npm**: it installs from this repository. A package with a similar name on npm is another project, not ours.
+
+**Step 1.** Clone and build it, once, in a folder you keep:
+
+```bash
+git clone https://github.com/AgentsRoomDev/electron-mcp-for-agentsroom.git
+cd electron-mcp-for-agentsroom
+npm install --no-package-lock
+npm run build
+```
+
+Then print the full path of the server, you need it in step 3:
+
+```bash
+node -p "require('path').resolve('dist/cli.js')"
+```
+
+**Step 2.** Launch your Electron app with the debug port:
 
 ```bash
 electron . --remote-debugging-port=9223
 ```
 
-**Step 2.** Paste this prompt into your AgentsRoom agent:
+**Step 3.** Add the server to the `.mcp.json` of your project, with the path from step 1:
+
+```json
+{
+  "mcpServers": {
+    "electron": {
+      "command": "node",
+      "args": ["/full/path/to/electron-mcp-for-agentsroom/dist/cli.js", "--port", "9223"]
+    }
+  }
+}
+```
+
+Or paste this prompt into your AgentsRoom agent, with the same path:
 
 ```
-Add electron-mcp-server to my project MCP config.
-My Electron app runs on debug port 9223.
-Once it's set up, take a screenshot to confirm the connection works.
+Add an MCP server named "electron" to my project's .mcp.json.
+Command: node
+Arguments: /full/path/to/electron-mcp-for-agentsroom/dist/cli.js --port 9223
+Use this exact path. Do not install anything from npm for this.
 ```
 
-That's it. The agent will add the server to your `.mcp.json`, connect to the running app, and confirm it's working with a live screenshot.
+**Step 4.** Restart your agent so it loads the server, then ask it for a screenshot of the app to confirm the connection works.
+
+On Windows, write the path with forward slashes in `.mcp.json`: `C:/tools/electron-mcp-for-agentsroom/dist/cli.js`.
+
+To update: `git pull`, `npm update --no-package-lock`, `npm run build`, then restart your agent. Use `npm update` here, not `npm install`: it also brings the security fixes of the packages this server depends on.
 
 ---
 
@@ -126,7 +160,7 @@ text=Save changes         # first element whose text matches exactly
 ## CLI options
 
 ```
-electron-mcp-server --port <n> [options]
+node dist/cli.js --port <n> [options]
 
   --host <h>        Hostname to attach to (default: 127.0.0.1)
   --target <id>     Specific CDP target id (default: first non-blank page)
@@ -141,10 +175,11 @@ electron-mcp-server --port <n> [options]
 
 ## Programmatic use
 
-Embed the server in your own process and register custom tools alongside the built-in catalog:
+Run the server from your own script and register custom tools alongside the built-in catalog. Save the script at the root of the clone, for example `my-server.mjs`, so that it uses the same `zod` as the server:
 
-```ts
-import { runServer, defineExtension, z } from "electron-mcp-server";
+```js
+import { z } from "zod";
+import { runServer, defineExtension } from "./dist/index.js";
 
 const myExt = defineExtension({
   name: "my-app",
@@ -166,6 +201,8 @@ const handle = await runServer({ port: 9223, extensions: [myExt] });
 // handle.stop() to shut down cleanly
 ```
 
+Then use the path of `my-server.mjs` in your MCP config, in place of `dist/cli.js`.
+
 ---
 
 ## How it works
@@ -175,7 +212,7 @@ The server connects to your app's CDP endpoint and exposes every action as a typ
 ```
 AI agent
   └── MCP tool call (e.g. click { selector: "text=Save" })
-        └── electron-mcp-server
+        └── Electron MCP (this server)
               └── Chrome DevTools Protocol
                     └── Electron renderer (your app)
 ```

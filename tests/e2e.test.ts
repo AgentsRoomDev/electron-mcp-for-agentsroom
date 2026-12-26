@@ -7,6 +7,7 @@
  * dependency, both of which are configured outside the unit-test fast path.
  *
  * Run locally with:
+ *   npx install-electron            (once: npm no longer downloads Electron)
  *   ELECTRON_MCP_E2E=1 npm test
  */
 
@@ -25,7 +26,7 @@ const APP_DIR = resolve(__dirname, "..", "examples", "minimal-electron-app");
 
 const describeOrSkip = SHOULD_RUN ? describe : describe.skip;
 
-describeOrSkip("electron-mcp-server e2e", () => {
+describeOrSkip("Electron MCP e2e", () => {
   let proc: ChildProcess | null = null;
   let cdp: CdpClient;
 

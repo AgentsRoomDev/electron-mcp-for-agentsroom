@@ -39,6 +39,13 @@ const DEFAULT_NAME = "electron-mcp-server";
 const DEFAULT_VERSION = "0.1.0";
 
 /**
+ * A call with more array items and object keys than this is refused before zod
+ * reads it: zod 3 keeps one error per bad item, enough to run out of memory
+ * (GHSA-mrhx-c7xc-m3w5). Our own tools take fewer than 20.
+ */
+const MAX_TOOL_INPUT_ELEMENTS = 10_000;
+
+/**
  * Builds and starts the MCP server. Returns a handle that can be used to
  * stop the server cleanly.
  */
@@ -51,10 +58,10 @@ export async function runServer(opts: RunServerOptions): Promise<{ stop: () => P
     initEventLog(opts.eventsDir, opts.eventSourceName);
   }
 
-  const server = new McpServer({
-    name: opts.name ?? DEFAULT_NAME,
-    version: opts.version ?? DEFAULT_VERSION,
-  });
+  const server = new McpServer(
+    { name: opts.name ?? DEFAULT_NAME, version: opts.version ?? DEFAULT_VERSION },
+    { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
+  );
 
   const ctx: ToolContext = { cdp, logger };
 

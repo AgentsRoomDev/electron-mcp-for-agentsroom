@@ -71,12 +71,12 @@ function parseArgs(argv: string[]): ParsedArgs {
   return out;
 }
 
-const HELP = `electron-mcp-server
+const HELP = `Electron MCP for AgentsRoom
 
 Model Context Protocol server that drives any Electron app via Chrome DevTools Protocol.
 
 USAGE
-  electron-mcp-server --port 9223 [options]
+  node <path-to-the-clone>/dist/cli.js --port 9223 [options]
 
 OPTIONS
   --port <n>                CDP debug port the Electron app exposes via --remote-debugging-port=<n> (REQUIRED)
@@ -96,9 +96,12 @@ EXAMPLE
   #    electron . --remote-debugging-port=9223
   # 2) Wire this server in your MCP client config:
   #    "electron": {
-  #      "command": "npx",
-  #      "args": ["electron-mcp-server", "--port", "9223"]
+  #      "command": "node",
+  #      "args": ["/full/path/to/electron-mcp-for-agentsroom/dist/cli.js", "--port", "9223"]
   #    }
+
+INSTALL
+  From https://github.com/AgentsRoomDev/electron-mcp-for-agentsroom (not on npm).
 `;
 
 async function main(): Promise<void> {
