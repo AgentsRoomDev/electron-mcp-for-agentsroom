@@ -106,6 +106,8 @@ Use this exact path. Do not install anything from npm for this.
 
 **Step 4.** Restart your agent so it loads the server, then ask it for a screenshot of the app to confirm the connection works.
 
+You can close and reopen your app whenever you want: the server attaches to it again on the next tool call, as long as the port is the same.
+
 On Windows, write the path with forward slashes in `.mcp.json`: `C:/tools/electron-mcp-for-agentsroom/dist/cli.js`.
 
 To update: `git pull`, `npm update --no-package-lock`, `npm run build`, then restart your agent. Use `npm update` here, not `npm install`: it also brings the security fixes of the packages this server depends on.

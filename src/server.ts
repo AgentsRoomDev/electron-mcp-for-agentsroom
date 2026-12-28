@@ -65,18 +65,8 @@ export async function runServer(opts: RunServerOptions): Promise<{ stop: () => P
 
   const ctx: ToolContext = { cdp, logger };
 
-  // Ensure CDP is connected before the first tool call.
-  let connectPromise: Promise<void> | null = null;
-  const ensureConnected = async (): Promise<void> => {
-    if (cdp.isConnected()) return;
-    if (!connectPromise) {
-      connectPromise = cdp.connect().catch((err) => {
-        connectPromise = null;
-        throw err;
-      });
-    }
-    await connectPromise;
-  };
+  // Runs before every tool call: the app may have been restarted since the last one.
+  const ensureConnected = (): Promise<void> => cdp.connect();
 
   if (!opts.lazy) {
     await ensureConnected();

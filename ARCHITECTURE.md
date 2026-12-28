@@ -55,7 +55,7 @@ The server adapter (`src/server.ts`) extracts `inputSchema.shape` for
 client → MCP frame "tools/call name=click args={selector:...}"
          │
          ▼
-server.ts → ensureConnected()  ─── lazy CDP attach if needed
+server.ts → ensureConnected()  ─── CDP attach, first time or after an app restart
          │
          ▼
 tool.inputSchema.parse(args)   ─── Zod validation (strict mode)

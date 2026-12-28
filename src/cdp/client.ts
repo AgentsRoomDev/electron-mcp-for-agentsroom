@@ -35,6 +35,7 @@ export class CdpClient extends EventEmitter {
   private currentTarget: CdpTarget | null = null;
   private consoleBuffer: ConsoleMessage[] = [];
   private connected = false;
+  private connecting: Promise<void> | null = null;
   private closing = false;
 
   constructor(opts: CdpClientOptions) {
@@ -49,8 +50,20 @@ export class CdpClient extends EventEmitter {
 
   // ─── Lifecycle ─────────────────────────────────────────────────────────
 
+  /**
+   * Attaches to a page, or does nothing if one is attached. Safe to call before
+   * every use: after the app restarted it attaches again, and calls made
+   * meanwhile share the same attempt.
+   */
   async connect(): Promise<void> {
-    if (this.connected) return;
+    if (this.isConnected()) return;
+    this.connecting ??= this.attach().finally(() => {
+      this.connecting = null;
+    });
+    await this.connecting;
+  }
+
+  private async attach(): Promise<void> {
     log.info({ host: this.opts.host, port: this.opts.port }, "attaching CDP");
     const targets = await waitForTarget(this.opts.host, this.opts.port, this.opts.waitForTargetMs);
     const target = pickTarget(targets, this.opts.targetId);
@@ -101,12 +114,20 @@ export class CdpClient extends EventEmitter {
   /** Refreshes the target list and switches to a new target if `targetId` differs. */
   async switchTarget(targetId: string): Promise<void> {
     if (this.currentTarget?.id === targetId) return;
+    // Checked before detaching: an unknown id keeps the current window attached.
+    pickTarget(await this.listTargets(), targetId);
     log.info({ from: this.currentTarget?.id, to: targetId }, "switching CDP target");
-    await this.close();
     this.opts.targetId = targetId;
+    await this.close();
     this.closing = false;
     this.consoleBuffer = [];
-    await this.connect();
+    try {
+      await this.connect();
+    } catch (err) {
+      // The app may have stopped meanwhile: its ids are gone, let the next call pick a window.
+      this.opts.targetId = undefined;
+      throw err;
+    }
   }
 
   async listTargets(): Promise<CdpTarget[]> {
