@@ -59,9 +59,38 @@ The result is a tight loop between code generation and UI validation that would 
 
 ## Install
 
-This server is **not on npm**: it installs from this repository. A package with a similar name on npm is another project, not ours.
+This server is **not on npm**: `npx` downloads it from our GitHub releases, ready to run. A package with a similar name on npm is another project, not ours.
 
-**Step 1.** Clone and build it, once, in a folder you keep:
+**Step 1.** Launch your Electron app with the debug port:
+
+```bash
+electron . --remote-debugging-port=9223
+```
+
+**Step 2.** Add the server to the `.mcp.json` of your project:
+
+```json
+{
+  "mcpServers": {
+    "electron": {
+      "command": "npx",
+      "args": ["--allow-remote=root", "-y", "https://github.com/AgentsRoomDev/electron-mcp-for-agentsroom/releases/download/v2.26.0/electron-mcp-for-agentsroom.tgz", "--port", "9223", "--lazy"]
+    }
+  }
+}
+```
+
+`--allow-remote=root` is for npm 12, which refuses such downloads by default; older versions ignore it. `--lazy` lets your agent start before your app.
+
+**Step 3.** Restart your agent so it loads the server, then ask it for a screenshot of the app to confirm the connection works.
+
+You can close and reopen your app whenever you want: the server attaches to it again on the next tool call, as long as the port is the same.
+
+To update, put the number of a newer [release](https://github.com/AgentsRoomDev/electron-mcp-for-agentsroom/releases) in the address, then restart your agent.
+
+### From source
+
+Clone and build it, once, in a folder you keep:
 
 ```bash
 git clone https://github.com/AgentsRoomDev/electron-mcp-for-agentsroom.git
@@ -70,19 +99,13 @@ npm install --no-package-lock
 npm run build
 ```
 
-Then print the full path of the server, you need it in step 3:
+Then print the full path of the server:
 
 ```bash
 node -p "require('path').resolve('dist/cli.js')"
 ```
 
-**Step 2.** Launch your Electron app with the debug port:
-
-```bash
-electron . --remote-debugging-port=9223
-```
-
-**Step 3.** Add the server to the `.mcp.json` of your project, with the path from step 1:
+Use that path in the `.mcp.json` of your project:
 
 ```json
 {
@@ -103,10 +126,6 @@ Command: node
 Arguments: /full/path/to/electron-mcp-for-agentsroom/dist/cli.js --port 9223
 Use this exact path. Do not install anything from npm for this.
 ```
-
-**Step 4.** Restart your agent so it loads the server, then ask it for a screenshot of the app to confirm the connection works.
-
-You can close and reopen your app whenever you want: the server attaches to it again on the next tool call, as long as the port is the same.
 
 On Windows, write the path with forward slashes in `.mcp.json`: `C:/tools/electron-mcp-for-agentsroom/dist/cli.js`.
 
